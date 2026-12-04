@@ -335,7 +335,13 @@ module Async =
         async {
             try
                 return! computation
+#if FABLE_COMPILER
+            with
+            | :? System.OperationCanceledException as e -> return! raise e
+            | e ->
+#else
             with e when not (e :? System.OperationCanceledException) ->
+#endif
                 return handler e
         }
 #endif
@@ -365,7 +371,13 @@ module Async =
             try
                 let! v = computation
                 return Result.Ok v
-            with e ->
+#if FABLE_COMPILER
+            with
+            | :? System.OperationCanceledException as e -> return! raise e
+            | e ->
+#else
+            with e when not (e :? System.OperationCanceledException) ->
+#endif
                 return Result.Error e
         }
 #endif

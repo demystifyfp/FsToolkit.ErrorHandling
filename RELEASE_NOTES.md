@@ -1,11 +1,12 @@
 ### 6.0.0-beta012 tba
 
-- [`Async.catch`/`catchWith` FSharp.Core 11.0.200 consistency update](https://github.com/demystifyfp/FsToolkit.ErrorHandling/pull/373) Credits @bartelink
+- [`Async.catch`/`catchWith` FSharp.Core 11.0.200 consistency update](https://github.com/demystifyfp/FsToolkit.ErrorHandling/pull/402) Credits @bartelink
     - fix(Async)!: `catch`/`catchWith` propagate (i.e., do NOT trap) `OperationCanceledException`/`TaskCanceledException`.
         - Updating to align with [FSharp.Core 11.0.200 PR](https://github.com/dotnet/fsharp/pull/21030).
-        - KEY BEHAVIOR: `Async.catch` does NOT trap `OperationCanceledException`/`TaskCanceledException` e.g. resulting from e.g. an `Async.Await` of a canceled `Task` as `Error`.
-        - KEY BEHAVIOR: `Async.catchWith` does NOT pass `OperationCanceledException`/`TaskCanceledException` e.g. resulting from e.g. an `Async.Await` of a canceled `Task` to the `handler`.
+        - KEY BEHAVIOR: `Async.catch` shim (in TFMs before `net11`) does NOT trap `OperationCanceledException`/`TaskCanceledException` e.g. resulting from e.g. an `Async.Await` of a canceled `Task` as `Error`.
+        - KEY BEHAVIOR: `Async.catchWith` shim (in TFMs before `net11`) does NOT pass `OperationCanceledException`/`TaskCanceledException` e.g. resulting from e.g. an `Async.Await` of a canceled `Task` to the `handler`.
         - (This is now consistent with the `Task`.`catch`/`catchWith` semantics).
+        - NOTE: an app targeting `net11` (where no `FSharp.Core` shimming will be in effect) with an SDK before `11.0.200` will use the outgoing `FSharp.Core` semantics unless you force the `FSharp.Core` library reference to `11.0.200` or later.
 
 ### 6.0.0-beta011 - November 24, 2026
 
