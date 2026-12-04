@@ -153,9 +153,8 @@ module Task =
             TaskBuilder.task {
                 try
                     return! task
-                with
-                | :? System.OperationCanceledException as e -> return! raise e
-                | e -> return handler e
+                with e when not (e :? System.OperationCanceledException) ->
+                    return handler e
             }
 #endif
 
@@ -515,9 +514,8 @@ module ValueTask =
                 TaskBuilder.task {
                     try
                         return! task
-                    with
-                    | :? System.OperationCanceledException as e -> return! raise e
-                    | e -> return handler e
+                    with e when not (e :? System.OperationCanceledException) ->
+                        return handler e
                 }
 
             ValueTask<'T>(t)
