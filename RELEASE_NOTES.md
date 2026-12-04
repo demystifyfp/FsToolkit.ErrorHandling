@@ -1,3 +1,13 @@
+### 6.0.0-beta012 tba
+
+- [`Async.catch`/`catchWith` FSharp.Core 11.0.200 consistency update](https://github.com/demystifyfp/FsToolkit.ErrorHandling/pull/402) Credits @bartelink
+    - fix(Async)!: `catch`/`catchWith` propagate (i.e., do NOT trap) `OperationCanceledException`/`TaskCanceledException`.
+        - Updating to align with [FSharp.Core 11.0.200 PR](https://github.com/dotnet/fsharp/pull/21030).
+        - KEY BEHAVIOR: `Async.catch` shim (in TFMs before `net11`) does NOT trap `OperationCanceledException`/`TaskCanceledException` e.g. resulting from e.g. an `Async.Await` of a canceled `Task` as `Error`.
+        - KEY BEHAVIOR: `Async.catchWith` shim (in TFMs before `net11`) does NOT pass `OperationCanceledException`/`TaskCanceledException` e.g. resulting from e.g. an `Async.Await` of a canceled `Task` to the `handler`.
+        - (This is now consistent with the `Task`.`catch`/`catchWith` semantics).
+        - NOTE: an app targeting `net11` (where no `FSharp.Core` shimming will be in effect) with an SDK before `11.0.200` will use the outgoing `FSharp.Core` semantics unless you force the `FSharp.Core` library reference to `11.0.200` or later.
+
 ### 6.0.0-beta011 - November 24, 2026
 
 - [Add preview runtime-async task builders for .NET 11](https://github.com/demystifyfp/FsToolkit.ErrorHandling/issues/392) Credits @TheAngryByrd
@@ -67,7 +77,8 @@
     - Same signature as `catch` but aligning with FSharp.Core naming and semantics.
     - NOTE KEY BEHAVIOR: `Task.catchWith` does NOT trap `OperationCanceledException`/`TaskCanceledException` (the outgoing `catch` and `Task.ofCatchTask` functions did, the incoming `Task.catch` and `Task.catchWith` functions do not).
     - NOTE In contrast, `JobResult.catchWith` _can_ yield `Error TaskCanceledException`/`OperationCanceledException` if the underlying computation is canceled. This is consistent with the `Job.catch` semantics.
-    - NOTE In contrast, `Async.catchWith` **at present** _can_ yield `Error TaskCanceledException`/`OperationCanceledException` if the underlying computation is canceled, but this is consistent with the incoming `Async.catch`/`Async.catchWith` semantics as they presently stand.
+    - NOTE In contrast, `Async.catch`/`catchWith` **at present** _can_ trap `TaskCanceledException`/`OperationCanceledException` if the underlying computation is canceled, but this is consistent with the incoming `Async.catch`/`Async.catchWith` semantics as they presently stand.
+      - NOTE this behavior changes in `6.0.0-beta012` to to follow a [matching change in FSharp.Core 11.0.200](https://github.com/dotnet/fsharp/pull/21030).
   - BREAKING(AsyncOption, AsyncResult, AsyncResultOption, AsyncValidation, CancellableTaskResult, CancellableTaskValidation, CancellableValueTaskOption, ParallelAsyncResult, ParallelAsyncValidation)!:
     - Internal usage of `AwaitTask` switches to `Await`
     - NOTE BEHAVIOR CHANGE: exceptions surfaced in calling code are no longer egregiously wrapped in `AggregateException`, i.e. you can now `try ... with` targeting the actual exception type to handle exceptions from the awaited Task. [#154](https://github.com/demystifyfp/FsToolkit.ErrorHandling/issues/154).
