@@ -289,7 +289,7 @@ let femtoValidate _ =
                 "Femto failed; perhaps you need to update the package.json?"
             |> raise
 
-// Fable 5 ships its Python runtime library on PyPI, and that version must match the fable tool version.
+// Fable 5 and later ship their Python runtime library on PyPI, and that version must match the fable tool version.
 let installFableLibraryForPython () =
     let manifest =
         rootDir
