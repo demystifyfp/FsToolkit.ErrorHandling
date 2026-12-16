@@ -1,4 +1,4 @@
-### 6.0.0-beta012 tba
+### 6.0.0-beta012 - December 16, 2026
 
 - [`Async.catch`/`catchWith` FSharp.Core 11.0.200 consistency update](https://github.com/demystifyfp/FsToolkit.ErrorHandling/pull/402) Credits @bartelink
     - fix(Async)!: `catch`/`catchWith` propagate (i.e., do NOT trap) `OperationCanceledException`/`TaskCanceledException`.
@@ -7,6 +7,7 @@
         - KEY BEHAVIOR: `Async.catchWith` shim (in TFMs before `net11`) does NOT pass `OperationCanceledException`/`TaskCanceledException` e.g. resulting from e.g. an `Async.Await` of a canceled `Task` to the `handler`.
         - (This is now consistent with the `Task`.`catch`/`catchWith` semantics).
         - NOTE: an app targeting `net11` (where no `FSharp.Core` shimming will be in effect) with an SDK before `11.0.200` will use the outgoing `FSharp.Core` semantics unless you force the `FSharp.Core` library reference to `11.0.200` or later.
+        - NOTE: Fable Python output needs Fable `6.0.0-beta.3` or later. Earlier Fable versions report `FABLE0112` for the `OperationCanceledException` type test and compile it to `False` ([fable-compiler/Fable#5438](https://github.com/fable-compiler/Fable/pull/5438)).
 
 ### 6.0.0-beta011 - November 24, 2026
 
