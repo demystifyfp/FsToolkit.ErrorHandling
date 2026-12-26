@@ -229,6 +229,61 @@ let ``AsyncOptionCE try Tests`` =
 
 let ``AsyncOptionCE using Tests`` =
     testList "AsyncOptionCE using Tests" [
+        testCaseAsync "use disposes when the body throws synchronously"
+        <| async {
+            let mutable isDisposed = false
+
+            let! actual =
+                asyncOption {
+                    use _d = TestHelpers.makeDisposable (fun () -> isDisposed <- true)
+                    failwith "boom"
+                    return 42
+                }
+                |> Async.Catch
+
+            Expect.isTrue actual.IsChoice2Of2 "Should throw"
+            Expect.isTrue isDisposed "Should be disposed"
+        }
+
+        testCaseAsync "use disposes when a let! expression throws synchronously"
+        <| async {
+            let mutable isDisposed = false
+
+            let! actual =
+                asyncOption {
+                    use _d = TestHelpers.makeDisposable (fun () -> isDisposed <- true)
+                    let! value = (failwith "boom": Async<int>)
+                    return value
+                }
+                |> Async.Catch
+
+            Expect.isTrue actual.IsChoice2Of2 "Should throw"
+            Expect.isTrue isDisposed "Should be disposed"
+        }
+
+#if !FABLE_COMPILER
+        testCaseAsync "use disposes asyncdisposable when the body throws synchronously"
+        <| async {
+            let mutable isDisposed = false
+
+            let! actual =
+                asyncOption {
+                    use _d =
+                        TestHelpers.makeAsyncDisposable (fun () ->
+                            isDisposed <- true
+                            ValueTask()
+                        )
+
+                    failwith "boom"
+                    return 42
+                }
+                |> Async.Catch
+
+            Expect.isTrue actual.IsChoice2Of2 "Should throw"
+            Expect.isTrue isDisposed "Should be disposed"
+        }
+#endif
+
         testCaseAsync "use normal disposable"
         <| async {
             let data = 42

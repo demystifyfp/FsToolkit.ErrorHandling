@@ -415,6 +415,30 @@ let ``AsyncResultOptionCE try Tests`` =
 
 let ``AsyncResultOptionCE using Tests`` =
     testList "AsyncResultOptionCE using Tests" [
+#if !FABLE_COMPILER
+        testCaseAsync "use disposes asyncdisposable when the body throws synchronously"
+        <| async {
+            let mutable isDisposed = false
+
+            let! actual =
+                (asyncResultOption {
+                    use _d =
+                        TestHelpers.makeAsyncDisposable (fun () ->
+                            isDisposed <- true
+                            ValueTask()
+                        )
+
+                    failwith "boom"
+                    return 42
+                }
+                : Async<Result<int option, string>>)
+                |> Async.Catch
+
+            Expect.isTrue actual.IsChoice2Of2 "Should throw"
+            Expect.isTrue isDisposed "Should be disposed"
+        }
+#endif
+
         testCaseAsync "use normal disposable"
         <| async {
             let data = 42

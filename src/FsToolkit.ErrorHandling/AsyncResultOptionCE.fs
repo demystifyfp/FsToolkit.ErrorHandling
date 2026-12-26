@@ -67,7 +67,7 @@ module AsyncResultOptionCE =
                 [<InlineIfLambda>] binder: 'ok -> AsyncResultOption<'okOut, 'error>
             ) : AsyncResultOption<'okOut, 'error> =
             this.TryFinallyAsync(
-                binder resource,
+                async.Delay(fun () -> binder resource),
                 (fun () ->
                     if not (isNull (box resource)) then
                         resource.DisposeAsync()
