@@ -72,7 +72,7 @@ module ParallelAsyncResultCE =
                 [<InlineIfLambda>] binder: 'ok -> Async<Result<'U, 'error>>
             ) : Async<Result<'U, 'error>> =
             this.TryFinallyAsync(
-                binder resource,
+                async.Delay(fun () -> binder resource),
                 (fun () ->
                     if not (isNull (box resource)) then
                         resource.DisposeAsync()

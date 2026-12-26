@@ -64,7 +64,7 @@ module AsyncOptionCE =
                 [<InlineIfLambda>] binder: 'ok -> Async<'value option>
             ) : Async<'value option> =
             this.TryFinallyAsync(
-                binder resource,
+                async.Delay(fun () -> binder resource),
                 (fun () ->
                     if not (isNull (box resource)) then
                         resource.DisposeAsync()
@@ -124,7 +124,7 @@ module AsyncOptionCEExtensions =
                 [<InlineIfLambda>] binder: 'disposable -> Async<'output option>
             ) : Async<'output option> =
             this.TryFinally(
-                (binder resource),
+                async.Delay(fun () -> binder resource),
                 (fun () ->
                     if not (obj.ReferenceEquals(resource, null)) then
                         resource.Dispose()
